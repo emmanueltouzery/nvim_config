@@ -111,7 +111,7 @@
       "version": "'444e155147e2b5159dd28a65f9736254c16cb817'"
     },
     "nanodiff.nvim": {
-      "rev": "b5773a3ef427c4f5c19433c2a555b2431d9c74e2",
+      "rev": "ad7045455cdeba775da17a0bcebf50986da16a0d",
       "src": "git@github.com:emmanueltouzery/nanodiff.nvim"
     },
     "nvim-autopairs": {

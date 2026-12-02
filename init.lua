@@ -21,6 +21,26 @@ require("elixir")
 require("git_commit")
 require("progress")
 
+-- Mouse wheel scrolls the window under the pointer and keeps scrollbind/diff windows in sync,
+-- without moving the cursor out of the current window.
+local function wheel(dir)
+  local fallback = dir == 'down' and '<ScrollWheelDown>' or '<ScrollWheelUp>'
+  local win = vim.fn.getmousepos().winid
+  local cur = vim.api.nvim_get_current_win()
+
+  -- only intervene when hovering a *different* scrollbound window
+  if win == 0 or win == cur or not vim.wo[win].scrollbind then
+    return fallback
+  end
+
+  local n = tonumber(vim.o.mousescroll:match('ver:(%d+)')) or 3
+  local key = dir == 'down' and '<C-e>' or '<C-y>'
+  return ('<Cmd>noautocmd call win_gotoid(%d)<CR>%d%s<Cmd>noautocmd call win_gotoid(%d)<CR>')
+    :format(win, n, key, cur)
+end
+vim.keymap.set('n', '<ScrollWheelDown>', function() return wheel('down') end, { expr = true })
+vim.keymap.set('n', '<ScrollWheelUp>',   function() return wheel('up')   end, { expr = true })
+
 vim.g.doom_one_terminal_colors = true
 vim.g.BufKillCreateMappings = 0 -- vim-bufkill plugin
 vim.g.lightspeed_no_default_keymaps = true

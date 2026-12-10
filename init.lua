@@ -315,175 +315,6 @@ vim.keymap.set("n", "¸¸", function() vim.fn.feedkeys('--') end)
 
 vim.g.choosewin_blink_on_land = 0 -- causes issues where the blinking is not stopped and the word under cursor gets highlighted forever
 
-vim.pack.add({ { src = 'https://github.com/emmanueltouzery/diffview.nvim', version='200467703c35a584f572b2c840f32ec24995d054' }})
-local function open_difftastic(file_path, left_commit, right_commit)
-  local cmd = "PAGER=cat GIT_EXTERNAL_DIFF='difft --display side-by-side-show-both' git diff " .. left_commit .. ":" .. file_path .. " " .. right_commit .. ":" ..  file_path
-
-  open_command_in_popup(cmd)
-end
-
-require('diffview').setup {
-  hooks = {
-    view_opened = function(view)
-      -- duplicated with another FileType hook because matchadd() is per-window,
-      -- and diffview reuses buffers on new windows so the autocomand doesn't help
-      for _, win in ipairs(vim.api.nvim_tabpage_list_wins(view.tabpage)) do
-        vim.api.nvim_win_call(win, function()
-          vim.cmd("call matchadd('TodoGroup', 'TODO', -1)")
-        end)
-      end
-    end,
-  },
-  keymaps = {
-    view = {
-      ["šx"] = function()
-        require'diffview.config'.actions.prev_conflict()
-        vim.cmd("norm! zz") -- center on screen
-      end,
-      ["đx"] = function()
-        require'diffview.config'.actions.next_conflict()
-        vim.cmd("norm! zz") -- center on screen
-      end,
-      ["<leader>b"] = false, -- don't block my own leader.b (buffer) shortcuts
-      {"n", "gf", diffview_gf,
-      {desc = "Goto File"},
-    },
-  },
-  file_panel = {
-    ["-"] = false, -- i want this shortcut for choosewin
-    {"n", "s", require("diffview.config").actions.toggle_stage_entry,
-    {desc = "Stage / unstage the selected entry"},
-  },
-  {"n", "c",
-  function()
-    -- cc should commit from diffview
-    vim.cmd('DiffviewClose')
-    vim.api.nvim_set_current_tabpage(vim.api.nvim_list_tabpages()[1]) -- in case i had a dadbod in the second tab, where i could have jumped after closing the diffview tab
-    open_git_commit_popup()
-  end,
-  {desc = "Invoke diffview"} },
-  {"n", "šx", require("diffview.config").actions.prev_conflict, {desc = "Go to previous conflict"}},
-  {"n", "đx", require("diffview.config").actions.next_conflict, {desc = "Go to next conflict"}},
-  {"n", "gf", diffview_gf, {desc = "Goto File"}, },
-  {"n", "F", require("diffview.config").actions.select_first_entry, {desc = "Jump to first file"}, },
-  { "n", "ćf", require("diffview.config").actions.select_first_entry, { desc = "Open the diff for the first file" } },
-  { "n", "žf", require("diffview.config").actions.select_last_entry, { desc = "Open the diff for the last file" } },
-  { "n", "X", function()
-    local rel_path = require'diffview.lib'.get_current_view().panel:get_item_at_cursor().path
-    local git_root = vim.fs.root(vim.fn.getcwd(), ".git")
-    local absolute_file_path = git_root .. "/" .. rel_path
-    local stat = vim.loop.fs_stat(absolute_file_path)
-    if stat.type == "directory" then
-      vim.ui.select({"Yes", "No"}, {prompt="Discard changes in the whole git folder " .. rel_path .. "?"}, function(choice)
-        if choice == "Yes" then
-          vim.system({"git", "checkout", "--", rel_path .. "/"}, {text=true, cwd=git_root}, vim.schedule_wrap(function(res)
-            if #res.stderr + #res.stdout > 0 then
-              notif({res.stderr .. " " .. res.stdout})
-            end
-          end))
-        end
-      end)
-    else
-      require'diffview.config'.actions.restore_entry()
-    end
-  end, { desc = "Restore entry to the state on the left side" } },
-  -- makes sense here and not in localleader because in this case we override a global shortcut
-  {"n", "<leader>cm", function()
-    local bufnr = require'diffview.lib'.get_current_view().cur_entry.layout.b.file.bufnr
-    glow_for_buffer(bufnr)
-  end, {desc = "Display markdown"}, }, },
-  file_history_panel = {
-    {"n", "gf", diffview_gf,
-    {desc = "Goto File"},
-  },
-  {"n", "gc", function()
-    local commit = require'diffview.lib'.get_current_view().panel:get_item_at_cursor().commit.hash
-    -- vim.cmd("DiffviewOpen " .. commit .. "^.." ..commit)
-    require('nanodiff').revspec(commit .. "^.." ..commit)
-  end, {desc = "Goto Commit"}},
-  {"n", "<C-enter>", function()
-    local stash_info = require'diffview.lib'.get_current_view().panel:get_log_entry_at_cursor().commit.reflog_selector
-    if string.match(stash_info, "^stash@") then
-      -- copy-pasted from telescope actions.git_apply_stash + added the reload_all() and changed apply to pop
-      vim.system({ "git", "stash", "pop", stash_info }, { text = true}, function(res)
-        if res.code ~= 0 then
-          vim.schedule(function()
-            local msg = "Stash pop failed: " .. res.stderr
-            notif({msg}, vim.log.levels.ERROR)
-            print(msg)
-          end)
-        else
-          -- unstage everything. we stage when we stash files to avoid issues with untracked files...
-          vim.system({"git", "restore", "--staged", "."}, {text=true}, vim.schedule_wrap(function(res)
-            if res.code == 0 then
-              vim.cmd("DiffviewClose")
-              reload_all()
-              vim.api.nvim_set_current_tabpage(vim.api.nvim_list_tabpages()[1])
-              -- utils.notify("actions.git_apply_stash", {
-                --   msg = string.format("applied: '%s' ", selection.value),
-                --   level = "INFO",
-                -- })
-              else
-                local msg = "Unstage after unstash failed: " .. res.stderr
-                notif({msg}, vim.log.levels.ERROR)
-                print(msg)
-              end
-            end))
-          end
-        end)
-      end
-    end, {desc = "Pop git stash"}},
-    {"n", "<C-Del>", function()
-      local stash_info = require'diffview.lib'.get_current_view().panel:get_log_entry_at_cursor().commit.reflog_selector
-      if string.match(stash_info, "^stash@") then
-        vim.system({"git", "stash", "drop", stash_info}, {text=true}, vim.schedule_wrap(function()
-          vim.cmd("DiffviewClose")
-          vim.cmd("DiffviewFileHistory -g --range=stash")
-        end))
-      end
-    end} },
-  },
-  file_history_panel = {
-    log_options = {
-      git = {
-        single_file = {
-          follow = true,       -- Follow renames (only for single file)
-        }
-      },
-      relative_date_cutoff_seconds = 3 * 24 * 60 * 60,
-    }
-  },
-}
-
--- https://github.com/sindrets/diffview.nvim/issues/167#issuecomment-1173673615
-vim.cmd[[au BufWinEnter diffview://*/log/*/commit_log nnoremap <buffer> q <Cmd>q<CR>]]
-
--- require('diffview').init()
-
-vim.api.nvim_create_autocmd("FileType", {
-  pattern = "DiffviewFiles",
-  callback=function(ev)
-    local branch = "unknown branch"
-    vim.fn.jobstart("git branch --show", {
-      on_stdout = vim.schedule_wrap(function(j, output)
-        if #output[1] > 0 then
-          branch = output[1]
-        end
-      end),
-      on_exit = vim.schedule_wrap(function(j, output)
-        for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-          if vim.api.nvim_win_get_buf(win) == ev.buf then
-            vim.wo[win].winbar = "%#Title#%= " .. branch
-            if vim.fn.exists('&winfixbuf') == 1 then
-              vim.wo[win].winfixbuf = true
-            end
-          end
-        end
-      end)
-    })
-  end,
-})
-
 vim.pack.add({ { src = 'https://github.com/echasnovski/mini.diff', version = '65c59f9967fec965d8759a88c1baa43147699035'}})
 -- put a priority higher than the default 10 for diagnostic errors, so that
 -- the signs for a hunk are together on the left, and prioritized instead of individual
@@ -2229,7 +2060,7 @@ vim.api.nvim_create_autocmd("FileType", {
     end
   end,
 })
-vim.keymap.set("n", "<leader>ghO", function()
+vim.keymap.set("n", "<leader>gho", function()
   print("ghO")
   require('nanodiff').stashes({
     shortcuts = {
@@ -2238,7 +2069,7 @@ vim.keymap.set("n", "<leader>ghO", function()
   })
 end, {desc="list git stashes"})
 
-vim.keymap.set("n", "<leader>gG", function()
+vim.keymap.set("n", "<leader>gg", function()
   require('nanodiff').status({
     shortcuts = {
       conflict_previous = "šx",
@@ -2247,9 +2078,10 @@ vim.keymap.set("n", "<leader>gG", function()
   })
 end, {desc="git status"})
 
-vim.keymap.set("n", "<leader>gL", function()
+vim.keymap.set("n", "<leader>gl", function()
   require('nanodiff').log()
 end, {desc="git log"})
+vim.keymap.set("n", "<leader>gt", function() require('nanodiff').log({buf=0}) end, {desc="file_history"})
 
 -- private, optional stuff
 vim.pack.add({{ src = 'git@github.com:emmanueltouzery/nvim_config_private' }})

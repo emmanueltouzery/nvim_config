@@ -323,7 +323,6 @@ function setup_lualine()
           'alpha',
           'NvimTree',
           'Outline',
-          'DiffviewFiles',
           'packer',
           'cheat40',
           'OverseerList',
@@ -394,7 +393,7 @@ function setup_lualine()
               end
               if ft == "sql" or ft == "dbui" or ft == "dbout" then
                 label = " " .. label
-              elseif ft == "DiffviewFilePanel" or ft == "DiffviewFiles" then
+              elseif ft == "NanodiffDiffPanel" or ft == "NanodiffLogPanel" or ft == "NanodiffRevspecLogPanel" then
                 label = "󰊢 " .. label
               else
                 label = require("nvim-web-devicons").get_icon_by_filetype(ft, {default = true}) .. " " .. label

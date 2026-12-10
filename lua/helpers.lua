@@ -159,21 +159,10 @@ end
 
 function _G.ShowCommitAtLine()
   local commit_sha = nil
-  if vim.fn.expand("%"):match("^diffview:") then
-    local merge_ctx = require'diffview.lib'.get_current_view().cur_entry.merge_ctx
-    local fname = require'diffview.lib'.get_current_view().cur_entry.path
-    if vim.wo.winbar:match("OURS") then
-      commit_sha = require"agitator".git_blame_commit_for_line({fname = fname, as_of_commit = merge_ctx.ours.hash})
-    elseif vim.wo.winbar:match("THEIRS") then
-      commit_sha = require"agitator".git_blame_commit_for_line({fname = fname, as_of_commit = merge_ctx.theirs.hash})
-    end
-  else
-    commit_sha = require"agitator".git_blame_commit_for_line()
-  end
+  commit_sha = require"agitator".git_blame_commit_for_line()
   if commit_sha:sub(1, 1) == '^' then
     -- https://stackoverflow.com/questions/13105858/
     -- https://stackoverflow.com/a/40884093/516188
-    -- vim.cmd("DiffviewOpen 4b825dc642cb6eb9a060e54bf8d69288fbee4904.." .. commit_sha:gsub("^%^", "") .. "  --selected-file=" .. vim.fn.expand("%:p"))
     require('nanodiff').revspec("4b825dc642cb6eb9a060e54bf8d69288fbee4904.." .. commit_sha:gsub("^%^", ""), {selected_file = vim.fn.expand("%:p")})
   else
     show_commit(commit_sha)
@@ -181,12 +170,7 @@ function _G.ShowCommitAtLine()
 end
 
 function _G.show_commit(commit_sha)
-  -- if vim.fn.expand("%"):match("^diffview:")  then
-  --   vim.cmd("DiffviewOpen " .. commit_sha .. "^.." .. commit_sha .. "  --selected-file=" .. require'diffview.lib'.get_current_view().cur_entry.path)
-  -- else
-    -- vim.cmd("DiffviewOpen " .. commit_sha .. "^.." .. commit_sha .. "  --selected-file=" .. vim.fn.expand("%:p"))
-    require("nanodiff").revspec(commit_sha .. "^.." .. commit_sha, {selected_file = vim.fn.expand("%:p")})
-  -- end
+  require("nanodiff").revspec(commit_sha .. "^.." .. commit_sha, {selected_file = vim.fn.expand("%:p")})
 end
 
 function _G.select_current_qf(also_print)
@@ -646,22 +630,6 @@ function _G.overseer_open_float_last_job()
 end
 
 
-function _G.diffview_gf()
-  -- https://github.com/sindrets/diffview.nvim/issues/230
-  local file = require("diffview.lib").get_current_view():infer_cur_file()
-  if file then
-    vim.cmd[[:tabc]]
-    local tab = vim.api.nvim_get_current_tabpage()
-    if tabpage_is_sql(tab) or tabpage_is_terminal(tab) then
-      vim.api.nvim_set_current_tabpage(1)
-    end
-    if vim.fn.winnr('$') > 1 then
-      vim.cmd[[ChooseWin]]
-    end
-    vim.cmd(":e " .. file.absolute_path)
-  end
-end
-
 function _G.get_nvimtree_window()
   local wins = vim.api.nvim_list_wins()
   for i, win in ipairs(wins) do
@@ -792,7 +760,6 @@ end
 function _G.display_git_commit()
   vim.ui.input({prompt="Enter git commit id:", kind="center_win"}, function(input)
     if input ~= nil then
-      -- vim.cmd(":DiffviewOpen " .. input .. "^.." .. input)
       require("nanodiff").revspec(input .. "^.." .. input)
     end
   end)
@@ -856,15 +823,6 @@ function _G.jump_to_qf()
   for _, w in pairs(vim.api.nvim_list_wins()) do
     local buf = vim.api.nvim_win_get_buf(w)
     if vim.bo[buf].filetype == "qf" then
-      vim.cmd(vim.api.nvim_win_get_number(w) .. ' wincmd w')
-      return
-    end
-  end
-
-  -- now try diffview
-  for _, w in pairs(vim.api.nvim_list_wins()) do
-    local buf = vim.api.nvim_win_get_buf(w)
-    if vim.bo[buf].filetype == "DiffviewFileHistory" then
       vim.cmd(vim.api.nvim_win_get_number(w) .. ' wincmd w')
       return
     end
@@ -1031,7 +989,7 @@ function _G.search_code_deps()
   end
 end
 
-DiffExcludeFTs = {"NvimTree", "packer", "cheat40", "OverseerList", "aerial", "AgitatorTimeMachine", "qf", "DiffviewFiles"}
+DiffExcludeFTs = {"NvimTree", "packer", "cheat40", "OverseerList", "aerial", "AgitatorTimeMachine", "qf"}
 
 function _G.skip_window(win)
   local config = vim.api.nvim_win_get_config(win)

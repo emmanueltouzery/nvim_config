@@ -728,16 +728,14 @@ function telescope_commits_mappings(prompt_bufnr, map)
     if #commits == 0 then
       commit = require("telescope.actions.state").get_selected_entry(prompt_bufnr).value
       actions.close(prompt_bufnr)
-      -- vim.cmd(":DiffviewOpen " .. commit .. "^.." .. commit)
       require('nanodiff').revspec(commit .. "^.." .. commit)
     elseif #commits ~= 2 then
       print("Must select two commits for diff")
     else
       actions.close(prompt_bufnr)
-      -- vim.cmd(":DiffviewOpen " .. commits[1] .. "^.." .. commits[2])
       require('nanodiff').revspec(commits[1] .. "^.." .. commits[2])
     end
-  end, {desc = "Diff in diffview"})
+  end, {desc = "Diff in nanodiff"})
   map('i', '<C-k>', function(nr)
     commit = require("telescope.actions.state").get_selected_entry(prompt_bufnr).value
     vim.cmd(":term! git cherry-pick " .. commit)
@@ -779,7 +777,6 @@ function telescope_branches_mappings(prompt_bufnr, map)
         -- on develop => presumably i'm behind, comparing ahead
         diffspec = "..." .. branch
       end
-      -- vim.cmd(":DiffviewOpen " .. diffspec)
       require('nanodiff').revspec(diffspec)
     else
       actions.close(prompt_bufnr)
@@ -788,7 +785,6 @@ function telescope_branches_mappings(prompt_bufnr, map)
         if index == 2 then
           sep = "..."
         end
-        -- vim.cmd(":DiffviewOpen " .. branches[1] .. "..." .. branches[2])
         require('nanodiff').revspec(branches[1] .. sep .. branches[2])
       end)
     end
@@ -917,11 +913,6 @@ function telescope_branches_mappings(prompt_bufnr, map)
         branch=branch
       })
   end, {desc="Commits"})
-  map('i', '<C-h>', function(nr) -- history
-    local branch = require("telescope.actions.state").get_selected_entry(prompt_bufnr).value
-    actions.close(prompt_bufnr)
-    vim.cmd('DiffviewFileHistory ' ..  vim.fs.root(0, '.git') .. " --range=" .. branch)
-  end)
   map('i', '<C-y>', function(nr) -- copy branch name
     local branch = require("telescope.actions.state").get_selected_entry(prompt_bufnr).value
     copy_to_clipboard(branch)
@@ -970,10 +961,6 @@ vim.keymap.set("n", "<leader>gt", "<cmd>lua require'agitator'.git_time_machine({
 vim.keymap.set("n", "<leader>gb", "<cmd>lua require'agitator'.git_blame_toggle()<cr>", {desc="Git blame"})
 vim.keymap.set("n", "<leader>gf", "<cmd>lua require'agitator'.open_file_git_branch()<cr>", {desc="Open file from branch"})
 vim.keymap.set("n", "<leader>gs", "<cmd>lua require'agitator'.search_git_branch()<cr>", {desc="Search in another branch"})
-vim.keymap.set("n", "<leader>gl", function() vim.cmd('DiffviewFileHistory ' .. vim.fs.root(vim.fn.getcwd(), '.git')) end, {desc="project history (Log)"})
--- vim.keymap.set("n", "<leader>gT", "<cmd>:DiffviewFileHistory %<cr>", {desc="file_history"})
-vim.keymap.set("n", "<leader>gT", function() require('nanodiff').log({buf=0}) end, {desc="file_history"})
-vim.keymap.set("n", "<leader>gg", "<cmd>DiffviewOpen<cr>", {desc="Git two-way diff"})
 vim.keymap.set("n", "<leader>gC", ":lua display_git_commit()<cr>", {desc="Git display commit"})
 vim.keymap.set("n", "<leader>gv", ":lua ShowCommitAtLine()<cr>", {desc="View commit for line"})
 vim.keymap.set("n", "<leader>gY", ":lua copy_file_line()<cr>", {desc="Copy line and line number"})
@@ -1020,7 +1007,6 @@ vim.keymap.set("n", "<leader>gy", function()
 end, {desc="git yank file:line link"})
 
 require 'key-menu'.set('n', '<leader>gh', {desc='git stasH'})
-vim.keymap.set("n", "<leader>gho", '<cmd>DiffviewFileHistory -g --range=stash<cr>', {desc="list git stashes"})
 
 function _G.git_do_stash()
   vim.ui.input({prompt="Enter a name for the stash: ", kind="center_win"}, function(input)

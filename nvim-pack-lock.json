@@ -56,11 +56,6 @@
       "rev": "3bdee1e650a5ed39f24042ca293f49bb01bcc5c3",
       "src": "https://github.com/emmanueltouzery/decisive.nvim"
     },
-    "diffview.nvim": {
-      "rev": "200467703c35a584f572b2c840f32ec24995d054",
-      "src": "https://github.com/emmanueltouzery/diffview.nvim",
-      "version": "'200467703c35a584f572b2c840f32ec24995d054'"
-    },
     "doom-one.nvim": {
       "rev": "2dedefe10f3294b6fd8b7b459673548e209da06d",
       "src": "https://github.com/emmanueltouzery/doom-one.nvim",

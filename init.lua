@@ -2000,7 +2000,6 @@ require("shortcuts")
 require("database")
 require("mini_diff_extras")
 
--- vim.opt.rtp:append(vim.env.HOME .. "/home/nanodiff.nvim") 
 vim.pack.add({{ src = 'git@github.com:emmanueltouzery/nanodiff.nvim' }})
 vim.api.nvim_create_autocmd("VimEnter", {
   callback = function()
@@ -2068,7 +2067,8 @@ vim.keymap.set("n", "<leader>gho", function()
   require('nanodiff').stashes({
     shortcuts = {
       unstash = false, -- i want to implement it myself
-    }
+    },
+    file_size_limit_bytes = 10 * 1024 * 1024, -- 10Mb
   })
 end, {desc="list git stashes"})
 
@@ -2077,14 +2077,20 @@ vim.keymap.set("n", "<leader>gg", function()
     shortcuts = {
       conflict_previous = "šx",
       conflict_next = "đx",
-    }
+    },
+    file_size_limit_bytes = 10 * 1024 * 1024, -- 10Mb
   })
 end, {desc="git status"})
 
 vim.keymap.set("n", "<leader>gl", function()
-  require('nanodiff').log()
+  require('nanodiff').log({
+    file_size_limit_bytes = 10 * 1024 * 1024, -- 10Mb
+  })
 end, {desc="git log"})
-vim.keymap.set("n", "<leader>gt", function() require('nanodiff').log({buf=0}) end, {desc="file_history"})
+vim.keymap.set("n", "<leader>gt", function() require('nanodiff').log({
+  buf=0,
+  file_size_limit_bytes = 10 * 1024 * 1024, -- 10Mb
+}) end, {desc="file_history"})
 
 -- private, optional stuff
 vim.pack.add({{ src = 'git@github.com:emmanueltouzery/nvim_config_private' }})

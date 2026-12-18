@@ -163,14 +163,20 @@ function _G.ShowCommitAtLine()
   if commit_sha:sub(1, 1) == '^' then
     -- https://stackoverflow.com/questions/13105858/
     -- https://stackoverflow.com/a/40884093/516188
-    require('nanodiff').revspec("4b825dc642cb6eb9a060e54bf8d69288fbee4904.." .. commit_sha:gsub("^%^", ""), {selected_file = vim.fn.expand("%:p")})
+    require('nanodiff').revspec("4b825dc642cb6eb9a060e54bf8d69288fbee4904.." .. commit_sha:gsub("^%^", ""), {
+      selected_file = vim.fn.expand("%:p"),
+      file_size_limit_bytes = 10 * 1024 * 1024, -- 10Mb
+    })
   else
     show_commit(commit_sha)
   end
 end
 
 function _G.show_commit(commit_sha)
-  require("nanodiff").revspec(commit_sha .. "^.." .. commit_sha, {selected_file = vim.fn.expand("%:p")})
+  require("nanodiff").revspec(commit_sha .. "^.." .. commit_sha, {
+    selected_file = vim.fn.expand("%:p"),
+    file_size_limit_bytes = 10 * 1024 * 1024, -- 10Mb
+  })
 end
 
 function _G.select_current_qf(also_print)
@@ -760,7 +766,9 @@ end
 function _G.display_git_commit()
   vim.ui.input({prompt="Enter git commit id:", kind="center_win"}, function(input)
     if input ~= nil then
-      require("nanodiff").revspec(input .. "^.." .. input)
+      require("nanodiff").revspec(input .. "^.." .. input, {
+        file_size_limit_bytes = 10 * 1024 * 1024, -- 10Mb
+      })
     end
   end)
 end

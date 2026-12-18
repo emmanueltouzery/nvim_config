@@ -728,12 +728,16 @@ function telescope_commits_mappings(prompt_bufnr, map)
     if #commits == 0 then
       commit = require("telescope.actions.state").get_selected_entry(prompt_bufnr).value
       actions.close(prompt_bufnr)
-      require('nanodiff').revspec(commit .. "^.." .. commit)
+      require('nanodiff').revspec(commit .. "^.." .. commit, {
+        file_size_limit_bytes = 10 * 1024 * 1024, -- 10Mb
+      })
     elseif #commits ~= 2 then
       print("Must select two commits for diff")
     else
       actions.close(prompt_bufnr)
-      require('nanodiff').revspec(commits[1] .. "^.." .. commits[2])
+      require('nanodiff').revspec(commits[1] .. "^.." .. commits[2], {
+        file_size_limit_bytes = 10 * 1024 * 1024, -- 10Mb
+      })
     end
   end, {desc = "Diff in nanodiff"})
   map('i', '<C-k>', function(nr)
@@ -777,7 +781,9 @@ function telescope_branches_mappings(prompt_bufnr, map)
         -- on develop => presumably i'm behind, comparing ahead
         diffspec = "..." .. branch
       end
-      require('nanodiff').revspec(diffspec)
+      require('nanodiff').revspec(diffspec, {
+        file_size_limit_bytes = 10 * 1024 * 1024, -- 10Mb
+      })
     else
       actions.close(prompt_bufnr)
       vim.ui.select({"Direct: 'A B'", "Since branching: 'A...B'"}, {prompt="Select how to compare the branches"}, function(choice, index)
@@ -785,7 +791,9 @@ function telescope_branches_mappings(prompt_bufnr, map)
         if index == 2 then
           sep = "..."
         end
-        require('nanodiff').revspec(branches[1] .. sep .. branches[2])
+        require('nanodiff').revspec(branches[1] .. sep .. branches[2], {
+          file_size_limit_bytes = 10 * 1024 * 1024, -- 10Mb
+        })
       end)
     end
   end, {desc = "Git diff"})

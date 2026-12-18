@@ -2019,6 +2019,9 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.keymap.set('n', 'gf', function()
       local filetree = require('nanodiff').lib.filetree
       local section, item = filetree.get_cur_section_item(tab_data.ft_st)
+      if tab_data.selection_grid == "commits" then
+        section, item = filetree.get_cur_section_item(tab_data.leftpane_log_ft_st)
+      end
       if item ~= nil then
         vim.cmd[[:tabc]]
         local tab = vim.api.nvim_get_current_tabpage()

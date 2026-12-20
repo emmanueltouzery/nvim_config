@@ -57,7 +57,7 @@
       "src": "https://github.com/emmanueltouzery/decisive.nvim"
     },
     "doom-one.nvim": {
-      "rev": "2dedefe10f3294b6fd8b7b459673548e209da06d",
+      "rev": "a7982b3ccbfbe573c02f75f488788f657b96e213",
       "src": "https://github.com/emmanueltouzery/doom-one.nvim",
       "version": "'mine'"
     },

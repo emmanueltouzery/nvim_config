@@ -442,10 +442,43 @@ vim.lsp.enable({"graphql"})
 -- UI to select things (files, grep results, open buffers...)
 vim.pack.add({
   { src = 'https://github.com/debugloop/telescope-undo.nvim', version = 'b5e31b358095074b60d87690bd1dc0a020a2afab' },
-  { src = 'https://github.com/emmanueltouzery/telescope.nvim', version="beb508fbc43fd8254913b5f0474039435b9b7c83"},
+  { src = 'https://github.com/emmanueltouzery/telescope.nvim', version="f98afba3a199edadd499da833ec88970b37a5711"},
   { src = 'https://github.com/nvim-telescope/telescope-fzf-native.nvim', version="2330a7eac13f9147d6fe9ce955cb99b6c1a0face" },
   { src = 'https://github.com/nvim-telescope/telescope-live-grep-raw.nvim', version='731a046da7dd3adff9de871a42f9b7fb85f60f47'},
 })
+
+local function make_ui_select()
+  return function(items, opts, on_choice)
+    local count = #items
+    local height = math.min(math.max(count + 5, 6), 16)
+    local themes = require("telescope.themes")
+
+    local fit_width = math.max(
+      vim.fn.strdisplaywidth((opts and opts.prompt) or "Select"),
+      unpack(vim.tbl_map(function(item)
+        local format = (opts and opts.format_item) or tostring
+        return vim.fn.strdisplaywidth(format(item))
+      end, items))
+    ) + 8 -- room for the borders, the "> " selection prefix and some breathing space
+
+    local base_opts = themes.get_dropdown({
+      results_title = "",
+      prompt_title = (opts and opts.prompt) or "Select",
+      layout_config = {
+        width = math.max(fit_width, 40),
+        height = height,
+      },
+      -- Often cleaner for short menus than a big preview pane:
+      -- previewer = false,
+    })
+
+    local picker_opts = vim.tbl_deep_extend("force", base_opts, opts or {})
+
+    return require("telescope").ui_select(items, picker_opts, on_choice)
+  end
+end
+
+vim.ui.select = make_ui_select()
 
 local actions = require("telescope.actions")
 -- https://github.com/nvim-telescope/telescope.nvim/issues/2778#issuecomment-2202572413
@@ -680,7 +713,6 @@ require("telescope").load_extension("undo")
 -- Enable telescope fzf native
 require('telescope').load_extension 'fzf'
 
-
 vim.pack.add({ { src = 'https://github.com/stevearc/aerial.nvim', version="645d108a5242ec7b378cbe643eb6d04d4223f034" }})
 local protocol = require("vim.lsp.protocol")
 local function get_symbol_kind_name(kind_number)
@@ -893,61 +925,22 @@ vim.g.markify_info_text = ""
 vim.g.markify_info_texthl = "Todo"
 vim.g.markify_echo_current_message = 0
 
-vim.pack.add({{ src = 'https://github.com/emmanueltouzery/dressing.nvim', version='ed59504b70f2ced477eb39f1fe6e1acc668dcfbf' }})
-require('dressing').setup({
-  input = {
-    -- ESC won't close the modal, ability to use vim keys
-    insert_only = false,
-    get_config = function(opts)
-      if opts.kind == 'center_win' then
-        return {
-          relative = 'editor',
-        }
-      end
-    end
-  },
-  select = {
-    get_config = function(opts)
-      -- https://github.com/stevearc/dressing.nvim/issues/22#issuecomment-1067211863
-      -- for codeaction, we want null-ls to be last
-      -- https://github.com/jose-elias-alvarez/null-ls.nvim/issues/630
-      -- for eslint, it's offering me options like "disable eslint rule" which
-      -- are almost never what I want, and they appear before the more useful options
-      -- from the LSP
-      if opts.kind == 'codeaction' then
-        return {
-          telescope = {
-            -- sorter = require'telescope.sorters'.Sorter:new {
-            --   scoring_function = function(_, _, line)
-            --     local order = tonumber(string.match(line, "^[%d]+"))
-            --     if string.find(line, escape_pattern('null-ls')) then
-            --       return order+100
-            --     else
-            --       return order
-            --     end
-            --   end,
-            -- },
-            cache_picker = false,
-            -- copied from the telescope dropdown theme
-            sorting_strategy = "ascending",
-            layout_strategy = "center",
-            layout_config = {
-              preview_cutoff = 1, -- Preview should always show (unless previewer = false)
-              width = 80,
-              height = 15,
-            },
-            borderchars = {
-              prompt = { "─", "│", " ", "│", "╭", "╮", "│", "│" },
-              results = { "─", "│", "─", "│", "├", "┤", "╯", "╰" },
-              preview = { "─", "│", "─", "│", "╭", "╮", "╯", "╰" },
-            },
-          }
-        }
-      end
-    end,
-  },
+vim.pack.add({{src = "https://github.com/Axlefublr/dress.nvim"}})
+require('dress').setup({
+  inject = false,
+  win_opts = {
+    border = "single",
+  }
 })
-vim.cmd[[set winhighlight=NormalFloat:DressingInputText]]
+
+vim.ui.input = function(opts, on_confirm)
+  require('dress').input(opts, on_confirm)
+  -- dress opens and focuses its float, so the current buffer is the input buffer
+  local buf = vim.api.nvim_get_current_buf()
+  vim.b[buf].completion = false          -- blink.cmp checks this by default
+  vim.bo[buf].filetype = 'DressInput'    -- for nvim-cmp or anything else keyed on filetype
+end
+require('cmp').setup.filetype('DressInput', { enabled = false })
 
 vim.pack.add({{ src = "https://github.com/williamboman/mason.nvim", version = "57e5a8addb8c71fb063ee4acda466c7cf6ad2800" }} )
 require("mason").setup()

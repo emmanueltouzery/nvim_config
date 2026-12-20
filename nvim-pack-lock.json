@@ -61,10 +61,9 @@
       "src": "https://github.com/emmanueltouzery/doom-one.nvim",
       "version": "'mine'"
     },
-    "dressing.nvim": {
-      "rev": "ed59504b70f2ced477eb39f1fe6e1acc668dcfbf",
-      "src": "https://github.com/emmanueltouzery/dressing.nvim",
-      "version": "'ed59504b70f2ced477eb39f1fe6e1acc668dcfbf'"
+    "dress.nvim": {
+      "rev": "4c293b1d2688dbe06d0533dcbd98c3ad7f2534b7",
+      "src": "https://github.com/Axlefublr/dress.nvim"
     },
     "elixir-extras.nvim": {
       "rev": "c792919fcf1048ede9e32be84f6cdf56f1916d0a",
@@ -189,9 +188,9 @@
       "version": "'b5e31b358095074b60d87690bd1dc0a020a2afab'"
     },
     "telescope.nvim": {
-      "rev": "beb508fbc43fd8254913b5f0474039435b9b7c83",
+      "rev": "f98afba3a199edadd499da833ec88970b37a5711",
       "src": "https://github.com/emmanueltouzery/telescope.nvim",
-      "version": "'beb508fbc43fd8254913b5f0474039435b9b7c83'"
+      "version": "'f98afba3a199edadd499da833ec88970b37a5711'"
     },
     "toggleterm.nvim": {
       "rev": "2a787c426ef00cb3488c11b14f5dcf892bbd0bda",

@@ -471,7 +471,7 @@ vim.keymap.set("n", "<leader>pT", "<cmd>TSUpdate<cr>", { desc = "Tree-sitter upd
 
 -- OPEN
 require 'key-menu'.set('n', '<leader>o', {desc='Open'})
-vim.keymap.set("n", "<leader>oc", ":lua goto_fileline()<cr>", {desc="Open code (file:line)"})
+vim.keymap.set("n", "<leader>oC", ":lua goto_fileline()<cr>", {desc="Open code (file:line)"})
 vim.keymap.set("n", "<leader>og", "<cmd>lua telescope_global_marks{}<CR>", {desc="Open global marks"})
 vim.keymap.set("n", "<leader>om", ":messages<cr>", {desc="Open messages"})
 vim.keymap.set("n", "<leader>oM", function() require("telescope.builtin").man_pages{sections={'ALL'}} end, {desc="Open man page"})

@@ -99,7 +99,7 @@ end
 vim.keymap.set('n', '<localleader>il', elixir_insert_inspect_label, {desc="elixir add inspect label", buffer = true})
 
 local function elixir_insert_inspect_field()
-  vim.ui.input({prompt="Enter field name please: ", kind="center_win"}, function(field)
+  vim.ui.input({prompt="Enter field name please: ", scope="editor"}, function(field)
     if field ~= nil then
       winid = vim.api.nvim_get_current_win()
       local cur_col = vim.fn.col('.')

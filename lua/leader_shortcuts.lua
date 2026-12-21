@@ -165,7 +165,7 @@ vim.keymap.set("n", "<leader>zM", quick_set_fm, {desc="Quickly change folding me
 vim.keymap.set("n", "<leader>zmi", function() set_fm('indent') end, {desc="Set indent folding method"})
 vim.keymap.set("n", "<leader>zms", function() set_fm('syntax') end, {desc="Set syntax folding method"})
 vim.keymap.set("n", "<leader>zme", function()
-  vim.ui.input({prompt="vim verymagic regexp of the lines not to fold", kind="center_win", default=vim.b.fme_reg}, function(reg)
+  vim.ui.input({prompt="vim verymagic regexp of the lines not to fold", scope="editor", default=vim.b.fme_reg}, function(reg)
     if reg ~= nil then
       -- fold even 1 line, because for instance with foldexpr i use folds
       -- as a marker for "interesting or not"
@@ -211,7 +211,7 @@ function _G.quick_set_ft()
   }
   vim.ui.select(filetypes, {prompt="Pick filetype to switch to"}, function(choice)
     if choice == "other" then
-      vim.ui.input({prompt="Enter filetype", kind="center_win"}, function(word)
+      vim.ui.input({prompt="Enter filetype", scope="editor"}, function(word)
         if word ~= nil then
           vim.cmd("set ft=" .. word) 
         end
@@ -395,7 +395,7 @@ vim.keymap.set("n", "<leader>ssf", function()
 end, { desc = "Goto file LSP symbol"})
 vim.keymap.set( "n", "<leader>ssw", "<cmd>Telescope lsp_workspace_symbols<CR>", {desc="Goto workspace LSP symbol"})
 function filter_lsp_workspace_symbols()
-  vim.ui.input({prompt="Enter LSP symbol filter please: ", kind="center_win"}, function(word)
+  vim.ui.input({prompt="Enter LSP symbol filter please: ", scope="editor"}, function(word)
     if word ~= nil then
       filter_lsp_symbols(word)
     end
@@ -580,7 +580,7 @@ vim.keymap.set("n", "<leader>tH", function()
     vim.w.custom_highlight = nil
     vim.fn.matchdelete(962)
   else
-    vim.ui.input({prompt="Enter pattern to highlight", kind="center_win", default=vim.g.custom_highlight_val or ""}, function(pattern)
+    vim.ui.input({prompt="Enter pattern to highlight", scope="editor", default=vim.g.custom_highlight_val or ""}, function(pattern)
       vim.fn.matchadd('TodoGroup', pattern, -1, 962)
       vim.w.custom_highlight = true
       vim.w.custom_highlight_val = pattern
@@ -829,7 +829,7 @@ function telescope_branches_mappings(prompt_bufnr, map)
     local cmd_output = {}
     actions.close(prompt_bufnr)
     local require_ff_msg = "Fail if a merge commit would be created"
-    vim.ui.select({require_ff_msg, "Allow merge commits"}, {prompt="Merge: select merge commit mode", kind="center_win"}, function(choice)
+    vim.ui.select({require_ff_msg, "Allow merge commits"}, {prompt="Merge: select merge commit mode", scope="editor"}, function(choice)
       if choice ~= nil then
         local extra_flags = ""
         if choice == require_ff_msg then
@@ -1017,7 +1017,7 @@ end, {desc="git yank file:line link"})
 require 'key-menu'.set('n', '<leader>gh', {desc='git stasH'})
 
 function _G.git_do_stash()
-  vim.ui.input({prompt="Enter a name for the stash: ", kind="center_win"}, function(input)
+  vim.ui.input({prompt="Enter a name for the stash: ", scope="editor"}, function(input)
     if input ~= nil then
       -- untracked files are a mess with git stash: https://stackoverflow.com/a/12681856/516188
       -- just stage everything before stashing.
@@ -1031,7 +1031,7 @@ vim.keymap.set("n", "<leader>ghh", '<cmd>lua git_do_stash()<CR>', {desc="git sta
 
 -- we could stash staged on unstaged, better staged, no mess with untracked files
 function _G.git_do_stash_staged()
-  vim.ui.input({prompt="Enter a name for the stash (staged files only): ", kind="center_win"}, function(input)
+  vim.ui.input({prompt="Enter a name for the stash (staged files only): ", scope="editor"}, function(input)
     if input ~= nil then
       local git_root = vim.fs.root(vim.fn.getcwd(), ".git")
       vim.system({"git", "stash", "push", "--staged", "-m", input}, {text=true, cwd=git_root}, vim.schedule_wrap(function(res)

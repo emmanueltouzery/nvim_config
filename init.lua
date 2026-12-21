@@ -925,7 +925,7 @@ vim.g.markify_info_text = ""
 vim.g.markify_info_texthl = "Todo"
 vim.g.markify_echo_current_message = 0
 
-vim.pack.add({{src = "https://github.com/Axlefublr/dress.nvim"}})
+vim.pack.add({{src = "https://github.com/emmanueltouzery/dress.nvim"}})
 require('dress').setup({
   inject = false,
   win_opts = {

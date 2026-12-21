@@ -55,7 +55,7 @@ end
 
 local function add_current_folder_as_project(cb)
   local project_name = vim.fn.getcwd(vim.fn.winnr()):match("[^/]+$")
-  vim.ui.input({prompt="Enter project name", kind="center_win", default=project_name}, function(desc)
+  vim.ui.input({prompt="Enter project name", scope="editor", default=project_name}, function(desc)
     if desc == nil then
       return
     end

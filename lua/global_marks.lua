@@ -71,7 +71,7 @@ function _G.add_my_mark(mark)
 end
 
 function _G.add_global_mark()
-  vim.ui.input({prompt="Enter mark description", kind="center_win"}, function(desc)
+  vim.ui.input({prompt="Enter mark description", scope="editor"}, function(desc)
     if desc == nil then
       return
     end

@@ -62,8 +62,8 @@
       "version": "'mine'"
     },
     "dress.nvim": {
-      "rev": "4c293b1d2688dbe06d0533dcbd98c3ad7f2534b7",
-      "src": "https://github.com/Axlefublr/dress.nvim"
+      "rev": "7121b79977cb830ad20ff38d1b421041d93cf6da",
+      "src": "https://github.com/emmanueltouzery/dress.nvim"
     },
     "elixir-extras.nvim": {
       "rev": "c792919fcf1048ede9e32be84f6cdf56f1916d0a",

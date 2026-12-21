@@ -121,7 +121,7 @@ function _G.filter_lsp_symbols(query)
 end
 
 function _G.goto_fileline()
-  vim.ui.input({prompt="Enter file:line please: ", kind="center_win"}, function(input)
+  vim.ui.input({prompt="Enter file:line please: ", scope="editor"}, function(input)
     if input ~= nil then
       vim.cmd("redraw") -- https://stackoverflow.com/a/44892301/516188
       local fname = input:match("[^:]+")
@@ -764,7 +764,7 @@ function _G.print_lsp_path(retry)
 end
 
 function _G.display_git_commit()
-  vim.ui.input({prompt="Enter git commit id:", kind="center_win"}, function(input)
+  vim.ui.input({prompt="Enter git commit id:", scope="editor"}, function(input)
     if input ~= nil then
       require("nanodiff").revspec(input .. "^.." .. input, {
         file_size_limit_bytes = 10 * 1024 * 1024, -- 10Mb
@@ -1111,7 +1111,7 @@ end
 vim.cmd[[ highlight MyHighlightGroup ctermbg=blue guibg=blue ]]
 
 function _G.window_highlight_set()
-  vim.ui.input({prompt="Enter pattern", kind="center_win", default="^\\s*test.*"}, function(pattern)
+  vim.ui.input({prompt="Enter pattern", scope="editor", default="^\\s*test.*"}, function(pattern)
     vim.w.my_highlight = vim.fn.matchadd("MyHighlightGroup", pattern)
   end)
 end

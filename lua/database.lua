@@ -116,7 +116,7 @@ local function pick_local_pg_db_and(prompt, cb)
       end
     end),
     on_exit = vim.schedule_wrap(function(j, output)
-      vim.ui.select(db_names, {prompt=prompt, kind="center_win"}, function(choice)
+      vim.ui.select(db_names, {prompt=prompt, scope="editor"}, function(choice)
         if choice ~= nil then
           cb(choice)
         end

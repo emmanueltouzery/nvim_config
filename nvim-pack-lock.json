@@ -159,7 +159,7 @@
       "version": "'19d257cf889f79f4022163c3fbb5e08639077bd8'"
     },
     "nvim_config_private": {
-      "rev": "a60479668725ccc50c3164340fc8fc088d155cfc",
+      "rev": "fc405c1d4582d62212c9839f12c9945ef05563c4",
       "src": "git@github.com:emmanueltouzery/nvim_config_private"
     },
     "overseer.nvim": {

@@ -1954,13 +1954,13 @@ if vim.g.neovide then
   vim.g.terminal_color_15 = "#a6adc8"
 end
 
--- q to close open terminals, let's try this out.
+-- q to close open terminals
 vim.api.nvim_create_autocmd("TermOpen", {
   pattern = "*",
   callback = function(args)
-    vim.keymap.set({'n', 'v'}, 'q', function()
+    vim.keymap.set({ 'n', 'v' }, 'q', function()
       vim.api.nvim_win_close(vim.api.nvim_get_current_win(), false)
-    end, {buffer = true})
+    end, { buffer = args.buf })
   end,
 })
 

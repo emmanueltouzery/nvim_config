@@ -172,11 +172,6 @@
       "src": "https://github.com/stevearc/quicker.nvim",
       "version": "'12a2291869a326424b1cbee937f4f80334433012'"
     },
-    "telescope-fzf-native.nvim": {
-      "rev": "2330a7eac13f9147d6fe9ce955cb99b6c1a0face",
-      "src": "https://github.com/nvim-telescope/telescope-fzf-native.nvim",
-      "version": "'2330a7eac13f9147d6fe9ce955cb99b6c1a0face'"
-    },
     "telescope-live-grep-raw.nvim": {
       "rev": "731a046da7dd3adff9de871a42f9b7fb85f60f47",
       "src": "https://github.com/nvim-telescope/telescope-live-grep-raw.nvim",

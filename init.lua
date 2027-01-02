@@ -112,16 +112,6 @@ function _G.nvim_lint_create_autocmds()
     })
 end
 
--- https://github.com/nvim-telescope/telescope-fzf-native.nvim/pull/161
-vim.api.nvim_create_autocmd('PackChanged', {
-  callback = function(ev)
-    local name, kind = ev.data.spec.name, ev.data.kind
-    if name == 'telescope-fzf-native.nvim' and (kind == 'install' or kind == 'update') then
-      vim.system({ 'make' }, { cwd = ev.data.path })
-    end
-  end,
-})
-
 vim.pack.add({{ src = 'https://github.com/emmanueltouzery/doom-one.nvim', version = 'mine'}})
 require('doom-one').setup({
   cursor_coloring = true,
@@ -443,7 +433,6 @@ vim.lsp.enable({"graphql"})
 vim.pack.add({
   { src = 'https://github.com/debugloop/telescope-undo.nvim', version = 'b5e31b358095074b60d87690bd1dc0a020a2afab' },
   { src = 'https://github.com/emmanueltouzery/telescope.nvim', version="f98afba3a199edadd499da833ec88970b37a5711"},
-  { src = 'https://github.com/nvim-telescope/telescope-fzf-native.nvim', version="2330a7eac13f9147d6fe9ce955cb99b6c1a0face" },
   { src = 'https://github.com/nvim-telescope/telescope-live-grep-raw.nvim', version='731a046da7dd3adff9de871a42f9b7fb85f60f47'},
 })
 
@@ -709,9 +698,6 @@ require('telescope').setup {
   },
 }
 require("telescope").load_extension("undo")
-
--- Enable telescope fzf native
-require('telescope').load_extension 'fzf'
 
 vim.pack.add({ { src = 'https://github.com/stevearc/aerial.nvim', version="645d108a5242ec7b378cbe643eb6d04d4223f034" }})
 local protocol = require("vim.lsp.protocol")
